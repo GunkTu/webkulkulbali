@@ -1,0 +1,117 @@
+@import "tailwindcss";
+
+:root {
+  /* Palet "Coklat Putih" — kayu, tanah, dan kapur pura */
+  --color-pualam-50: #fdfbf7;
+  --color-pualam-100: #f8f1e4;
+  --color-pualam-200: #efe2c9;
+
+  --color-kayu-50: #f6ede1;
+  --color-kayu-100: #e9d3b4;
+  --color-kayu-200: #d4af7a;
+  --color-kayu-300: #b98a52;
+  --color-kayu-400: #935f36;
+  --color-kayu-500: #764a2b;
+  --color-kayu-600: #5c3923;
+  --color-kayu-700: #452a1b;
+  --color-kayu-800: #301d13;
+  --color-kayu-900: #1f130c;
+
+  --color-emas-400: #c89a4b;
+  --color-emas-500: #b2832f;
+  --color-emas-600: #8f6a27;
+
+  --color-pati-500: #8a3324;
+
+  --background: var(--color-pualam-50);
+  --foreground: var(--color-kayu-800);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-pualam-50: var(--color-pualam-50);
+  --color-pualam-100: var(--color-pualam-100);
+  --color-pualam-200: var(--color-pualam-200);
+
+  --color-kayu-50: var(--color-kayu-50);
+  --color-kayu-100: var(--color-kayu-100);
+  --color-kayu-200: var(--color-kayu-200);
+  --color-kayu-300: var(--color-kayu-300);
+  --color-kayu-400: var(--color-kayu-400);
+  --color-kayu-500: var(--color-kayu-500);
+  --color-kayu-600: var(--color-kayu-600);
+  --color-kayu-700: var(--color-kayu-700);
+  --color-kayu-800: var(--color-kayu-800);
+  --color-kayu-900: var(--color-kayu-900);
+
+  --color-emas-400: var(--color-emas-400);
+  --color-emas-500: var(--color-emas-500);
+  --color-emas-600: var(--color-emas-600);
+
+  --color-pati-500: var(--color-pati-500);
+
+  --font-display: var(--font-arima);
+  --font-sans: var(--font-fredoka);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Tekstur kertas/kain halus, dipakai lewat class .bg-tekstur */
+.bg-tekstur {
+  background-image:
+    radial-gradient(circle at 20% 20%, rgba(118, 74, 43, 0.05) 0, transparent 45%),
+    radial-gradient(circle at 80% 0%, rgba(178, 131, 47, 0.07) 0, transparent 40%),
+    radial-gradient(circle at 50% 100%, rgba(118, 74, 43, 0.04) 0, transparent 50%);
+}
+
+/* Garis pembatas berornamen, mewakili motif ukiran Bali secara sederhana */
+.pembatas-ornamen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+}
+.pembatas-ornamen::before,
+.pembatas-ornamen::after {
+  content: "";
+  height: 1px;
+  width: 2.5rem;
+  background: linear-gradient(to var(--direction, right), transparent, var(--color-emas-500), transparent);
+}
+.pembatas-ornamen::before {
+  --direction: left;
+}
+
+/* Pola kisi-kisi kulkul yang halus sebagai aksen dekoratif */
+.motif-kisi {
+  background-image: repeating-linear-gradient(
+    45deg,
+    rgba(118, 74, 43, 0.06) 0,
+    rgba(118, 74, 43, 0.06) 1px,
+    transparent 1px,
+    transparent 10px
+  );
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Audio & range input accent mengikuti warna emas */
+input[type="range"],
+audio {
+  accent-color: var(--color-emas-500);
+}
+
+::selection {
+  background: var(--color-emas-400);
+  color: var(--color-kayu-900);
+}
