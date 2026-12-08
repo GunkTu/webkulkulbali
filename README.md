@@ -78,6 +78,125 @@ Buka `/admin/login`. Kata sandi default ada di `.env` (`ADMIN_PASSWORD`) —
 | `SESSION_SECRET`    | Kunci rahasia untuk menandatangani sesi login (JWT)     |
 | `FFMPEG_PATH`       | Path ke `ffmpeg.exe` untuk fitur rekam                  |
 
+## Deploy ke server (homelab + Nginx)
+
+Repo ini **tidak menyertakan** `.env` dan folder `storage/` (dataset WAV/PDF,
+~100MB+) — keduanya di-`.gitignore` karena berisi rahasia dan data biner
+besar. Keduanya harus disiapkan manual di server.
+
+### Instalasi awal di server (sekali saja)
+
+```bash
+# Node.js 22 LTS
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
+sudo apt install -y nodejs
+
+# Git, FFmpeg (untuk konversi rekaman), MariaDB, Nginx
+sudo apt install -y git ffmpeg mariadb-server nginx
+
+# PM2 — menjalankan Next.js terus-menerus & auto-restart
+sudo npm install -g pm2
+```
+
+Siapkan database:
+
+```sql
+CREATE DATABASE kulkul_bali;
+CREATE USER 'kulkul_app'@'localhost' IDENTIFIED BY 'PASSWORD_KUAT';
+GRANT ALL PRIVILEGES ON kulkul_bali.* TO 'kulkul_app'@'localhost';
+FLUSH PRIVILEGES;
+```
+
+### Clone & setup pertama kali
+
+```bash
+cd /var/www
+git clone https://github.com/GunkTu/webkulkulbali.git kulkul
+cd kulkul
+```
+
+Pindahkan dataset dari komputer lokal ke server (sekali di awal, lalu setiap
+kali ada data baru):
+
+```bash
+# dijalankan dari PC lokal
+rsync -avz "d:/WEB/Kulkul/storage/" user@homelab:/var/www/kulkul/storage/
+```
+
+Buat `.env` baru langsung di server (jangan disalin dari lokal — ganti semua
+nilai rahasianya):
+
+```bash
+DATABASE_URL="mysql://kulkul_app:PASSWORD_KUAT@127.0.0.1:3306/kulkul_bali"
+ADMIN_PASSWORD="ganti-password-baru-yang-kuat"
+SESSION_SECRET="<hasil: node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\">"
+FFMPEG_PATH="ffmpeg"
+```
+
+Build & jalankan:
+
+```bash
+npm ci
+npm run build
+mysql -u root -p kulkul_bali < db/schema.sql
+npm run sync
+pm2 start npm --name kulkul -- start
+pm2 save
+pm2 startup
+```
+
+### Nginx reverse proxy
+
+`/etc/nginx/sites-available/kulkul`:
+
+```nginx
+server {
+    listen 80;
+    server_name kulkul.rumahmu.id;
+
+    client_max_body_size 50m;  # rekaman audio bisa beberapa MB
+
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+}
+```
+
+```bash
+sudo ln -s /etc/nginx/sites-available/kulkul /etc/nginx/sites-enabled/
+sudo nginx -t && sudo systemctl reload nginx
+sudo apt install -y certbot python3-certbot-nginx
+sudo certbot --nginx -d kulkul.rumahmu.id
+```
+
+HTTPS wajib: browser menolak `getUserMedia()` (akses mikrofon) di domain
+publik tanpa HTTPS, sehingga tanpa SSL fitur rekam di `/admin/rekam` tidak
+akan berfungsi.
+
+### Update ke versi terbaru
+
+Kode (lewat git):
+
+```bash
+cd /var/www/kulkul
+git pull origin main
+npm ci              # hanya jika package.json berubah
+npm run build
+pm2 restart kulkul
+```
+
+Dataset audio/PDF baru (lewat rsync, terpisah dari git):
+
+```bash
+rsync -avz "d:/WEB/Kulkul/storage/" user@homelab:/var/www/kulkul/storage/
+npm run sync
+```
+
 ## Arsip kode lama
 
 Kode PHP statis sebelumnya (`api.php`, `auth.php`, `login.php`, `logout.php`,

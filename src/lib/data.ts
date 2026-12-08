@@ -81,6 +81,16 @@ export async function getSemuaJenisSuara(): Promise<JenisSuara[]> {
   return query<JenisSuara>("SELECT * FROM jenis_suara ORDER BY urutan ASC");
 }
 
+export async function getStatistikPerJenisSuara() {
+  return query<JenisSuara & { jumlah_rekaman: number }>(`
+    SELECT j.*, COUNT(r.id) AS jumlah_rekaman
+    FROM jenis_suara j
+    LEFT JOIN rekaman r ON r.jenis_suara_id = j.id
+    GROUP BY j.id
+    ORDER BY j.urutan ASC
+  `);
+}
+
 export async function getRekamanByDesa(desaId: number) {
   return query<Rekaman & { jenis_nama: string; jenis_slug: string }>(
     `

@@ -36,9 +36,14 @@ yarn-error.log*
 # vercel
 .vercel
 
-# dataset audio & PDF asli — besar (~100MB+) dan bukan kode,
+# dataset audio & PDF asli — besar dan bukan kode,
 # pindahkan ke server lewat rsync/scp, bukan lewat git
 /storage/
+
+# arsip transfer sementara (tar/zip dataset) — jangan pernah di-commit,
+# GitHub menolak file di atas 100MB
+*.tar.gz
+*.zip
 
 # typescript
 *.tsbuildinfo

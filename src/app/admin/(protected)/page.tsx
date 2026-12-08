@@ -1,8 +1,11 @@
 import Link from "next/link";
-import { getStatistik } from "@/lib/data";
+import { getStatistik, getStatistikPerJenisSuara } from "@/lib/data";
 
 export default async function AdminDashboardPage() {
-  const statistik = await getStatistik();
+  const [statistik, perJenisSuara] = await Promise.all([
+    getStatistik(),
+    getStatistikPerJenisSuara(),
+  ]);
 
   const cards = [
     { label: "Kabupaten", value: statistik.jumlah_kabupaten, href: "/admin/wilayah" },
@@ -34,6 +37,25 @@ export default async function AdminDashboardPage() {
               {c.label}
             </p>
           </Link>
+        ))}
+      </div>
+
+      <h2 className="mt-10 text-xs font-semibold uppercase tracking-wider text-kayu-500">
+        Total Rekaman per Jenis Suara
+      </h2>
+      <div className="mt-3 grid gap-4 sm:grid-cols-3">
+        {perJenisSuara.map((j) => (
+          <div
+            key={j.id}
+            className="rounded-2xl border border-kayu-200 bg-pualam-50 p-6 shadow-sm shadow-kayu-900/5"
+          >
+            <p className="font-display text-3xl font-semibold text-kayu-700">
+              {j.jumlah_rekaman}
+            </p>
+            <p className="mt-1 text-xs font-medium uppercase tracking-wider text-kayu-500">
+              {j.nama}
+            </p>
+          </div>
         ))}
       </div>
 
